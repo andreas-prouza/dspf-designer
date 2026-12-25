@@ -85,6 +85,8 @@ import { generateFieldCntfldLinesUI } from './modules/ui/generateFieldCntfldLine
 import { generateFieldErrmsgLinesUI } from './modules/ui/generateFieldErrmsgLines.js';
 import { generateFieldMsgidLinesUI } from './modules/ui/generateFieldMsgidLines.js';
 import { generateFieldReffldLinesUI } from './modules/ui/generateFieldReffldLines.js';
+import { isFieldDefinitionLine, separateReferenceFlag } from './modules/utils/ddsLine.js';
+import { createFieldReferences, parseReferenceOverride } from './modules/ui/fieldReferences.js';
 import { generateFieldTextLinesUI } from './modules/ui/generateFieldTextLines.js';
 import { generateDdsLineWithIndicatorsUI } from './modules/ui/generateDdsLineWithIndicators.js';
 import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChangesToField.js';
@@ -116,6 +118,10 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
     let currentZoom = Number.isFinite(initialConfig.zoom) ? initialConfig.zoom : 1;
     let hasUserDefinedZoom = Number.isFinite(initialConfig.zoom);
     let fileMetadata = { ref: null }; // File-level metadata (REF keyword, etc.)
+    const fieldReferences = createFieldReferences({
+        postMessage: (message) => vscode.postMessage(message),
+        getFileRef: () => fileMetadata.ref
+    });
     let indicatorSimulationEnabled = false; // Preview-only indicator simulation (SDA-like)
     let activePreviewIndicators = new Set();
     let indicatorSimulationShortcutBound = false;
@@ -213,6 +219,7 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
                 getCurrentDisplaySize: () => currentDisplaySize,
                 getCurrentZoom: () => currentZoom,
                 getWindowDimensions,
+                getFields: () => fields,
                 moveField,
                 createField
             });
@@ -689,7 +696,7 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
     // Shared: compute display text, width, color and classes for a field (Designer/Preview)
     function computeFieldDisplay(field, mode = 'designer') {
         return computeFieldDisplayUI({
-            field,
+            field: fieldReferences.getDisplayField(field),
             mode,
             ColorUtils,
             ScreenCoordinates,
@@ -745,7 +752,8 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
             ScreenCoordinates,
             getCurrentDisplaySize: () => currentDisplaySize,
             setupFieldElement,
-            getFieldDisplayText
+            getFieldDisplayText,
+            getDisplayField: fieldReferences.getDisplayField
         });
     }
     
@@ -758,7 +766,8 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
             ScreenCoordinates,
             getCurrentDisplaySize: () => currentDisplaySize,
             setupFieldElement,
-            getFieldDisplayText
+            getFieldDisplayText,
+            getDisplayField: fieldReferences.getDisplayField
         });
     }
     
@@ -860,7 +869,8 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
             setIndicatorButtonState,
             indicatorConfigurations,
             applyFieldProperties,
-            deleteField
+            deleteField,
+            referenceInfo: fieldReferences.describe(field)
         });
     }
     
@@ -1341,6 +1351,7 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
             Logger,
             ScreenCoordinates,
             parseDspfForPreview,
+            getDisplayField: fieldReferences.getDisplayField,
             generateWindowFieldHtml,
             generateFieldHtml,
             setupPreviewDisplaySizeListeners: setupPreviewDisplaySizeListenersUI,
@@ -1874,7 +1885,7 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
         // Visual copies render with same opacity as original
         
         // Calculate line wrapping for character fields that exceed screen width
-        const segments = ScreenCoordinates.calculateFieldWrapping(field, currentDisplaySize);
+        const segments = ScreenCoordinates.calculateFieldWrapping(fieldReferences.getDisplayField(field), currentDisplaySize);
         
         if (segments.length === 1) {
             // Single line field - render normally
@@ -2244,7 +2255,8 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
             // Check if this is a different field/record/constant definition
             const hasConstant = prevTrim.match(/\d+\s+\d+'/);
             const isRecordDef = prevTrim.match(/^.{0,5}A\s+R\s+\w+/);
-            const hasFieldName = prevLine.length >= 28 && /^[A-Z_][A-Z0-9_]*$/i.test(prevLine.substring(18, 28).trim());
+            const hasFieldName = isFieldDefinitionLine(prevLine)
+                || (prevLine.length >= 28 && /^[A-Z_][A-Z0-9_]*$/i.test(prevLine.substring(18, 28).trim()));
             
             if (isRecordDef || hasConstant || hasFieldName) {
                 // This is a different field - stop
@@ -2321,7 +2333,7 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
             const hasConstant = nextTrim.match(/\d+\s+\d+'/);
             const isRecordDef = nextTrim.match(/^.{0,5}A\s+R\s+\w+/);
             
-            if (isRecordDef || hasConstant || parsedNextKeyword) {
+            if (isRecordDef || hasConstant || parsedNextKeyword || isFieldDefinitionLine(nextLine)) {
                 break;
             }
             
@@ -3773,7 +3785,9 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
         const textLines = generateFieldTextLines(field);
         
         // Build main line with indicators
-        const mainLine = `     A${indicatorPrefix}${fieldNamePadded} ${typePartPadded} ${rowStr}${rowColSeparator}${colStr}${attributes}`;
+        // Position 29 is R for a field that is defined by reference.
+        const referenceFlag = field.dataType === 'reference' ? 'R' : ' ';
+        const mainLine = `     A${indicatorPrefix}${fieldNamePadded}${referenceFlag}${typePartPadded} ${rowStr}${rowColSeparator}${colStr}${attributes}`;
         
         // Combine: field indicator lines BEFORE main + main + keyword lines.
         // Preserve original keyword order when available from parser.
@@ -3968,7 +3982,7 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
                 // The type spec can be: "10A", "10", "10Y 0", or with spaces "64   O"
                 // Anchor to ^ and test against content from column 18 onwards to avoid matching
                 // keyword args (e.g. XXX 0001 inside MSGID(...)) as a field name pattern.
-                const hasFieldNameInLine = /^[A-Z_][A-Z0-9_@#$]{0,9}\s+(?:\d+[A-Z]?|L|T|Z|R)\b/i.test(line.substring(18).trim());
+                const hasFieldNameInLine = isFieldDefinitionLine(line) || /^[A-Z_][A-Z0-9_@#$]{0,9}\s+(?:\d+[A-Z]?|L|T|Z|R)\b/i.test(line.substring(18).trim());
                 const hasAttributeKeyword = attributeContentRegex.test(trimmedLine);
                 const isAttributeOnlyLine = !hasFieldNameInLine && hasAttributeKeyword;
                 const hasHiddenUsage = /\b(?:\d+[A-Z]?|L|T|Z|R)\s+(?:\d+H|H)(?:\s|$)/i.test(trimmedLine);
@@ -4144,7 +4158,7 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
                         trimmedLine.includes('SFLCTL')
                     );
                     
-                    const hasFieldNameInLine = /^[A-Z_][A-Z0-9_@#$]{0,9}\s+(?:\d+[A-Z]?|L|T|Z|R)\b/i.test(line.substring(18).trim());
+                    const hasFieldNameInLine = isFieldDefinitionLine(line) || /^[A-Z_][A-Z0-9_@#$]{0,9}\s+(?:\d+[A-Z]?|L|T|Z|R)\b/i.test(line.substring(18).trim());
                     const hasAttributeKeyword = attributeContentRegex.test(trimmedLine);
                     const isAttributeOnlyLine = !hasFieldNameInLine && hasAttributeKeyword;
                     const hasHiddenUsage = /\b(?:\d+[A-Z]?|L|T|Z|R)\s+(?:\d+H|H)(?:\s|$)/i.test(trimmedLine);
@@ -4183,6 +4197,8 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
                 }
             });
         }
+
+        fieldReferences.request(fields);
 
         renderDesignerHiddenFieldsSummary();
 
@@ -4382,7 +4398,7 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
             return;
         }
 
-        const rows = hiddenFields.map(field => {
+        const rows = hiddenFields.map(fieldReferences.getDisplayField).map(field => {
             const lengthText = typeof field.length === 'number' ? String(field.length) : '-';
             const decimalsText = typeof field.decimals === 'number' ? String(field.decimals) : '0';
             return `
@@ -4717,7 +4733,7 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
         // Check if position 6 has 'O' (OR format)
         const varHasOrPrefix = line.length > 6 && line[6] === 'O';
         const startPos = varHasOrPrefix ? 7 : 6; // Skip 'AO ' or 'A '
-        const content = line.substring(startPos).trim();
+        const content = separateReferenceFlag(line).substring(startPos).trim();
         Logger.debug(`Parsing content (hasOrPrefix=${varHasOrPrefix}): "${content}"`);
         
         // Split by whitespace and filter empty strings
@@ -4865,6 +4881,20 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
             isHidden: normalizedUsage === 'H',
             value: ''
         };
+        
+        if (typeInfo.dataType === 'reference') {
+            // A number next to the R overrides the length of the referenced field. The token based
+            // parsing above takes it for decimals, so read it from its fixed columns.
+            const override = parseReferenceOverride(line);
+            if (override) {
+                fieldObj.referenceOverride = override;
+            }
+            // Versions up to 2.9.0 wrote "R <length> <usage>" right-aligned, with 0 for no override.
+            if (line[28] !== 'R' && usageInfo.decimals > 0) {
+                fieldObj.referenceOverride = { length: String(usageInfo.decimals), typeChar: '', decimals: '' };
+            }
+            fieldObj.decimals = 0;
+        }
         
         // Store inline indicators if found (these will be merged with backward scan indicators)
         if (indicatorsFound.length > 0) {
@@ -5056,6 +5086,25 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
     }
     
 
+    // Redraw after the definitions of referenced fields have arrived.
+    function refreshReferenceFields() {
+        if (!fields.some(field => field.dataType === 'reference')) {
+            return;
+        }
+        const selected = selectedField;
+        parseDspfFields(currentDocument);
+        if (selected) {
+            const field = fields.find(f => f.name === selected.name && f.row === selected.row && f.col === selected.col);
+            if (field) {
+                selectField(field);
+            }
+        }
+        const activeView = document.querySelector('.view.active');
+        if (activeView && activeView.id === 'preview-view') {
+            updatePreviewView();
+        }
+    }
+
     // Handle messages from the extension
     window.addEventListener('message', event => {
         const message = event.data;
@@ -5170,6 +5219,16 @@ import { applyIndicatorChangesToFieldUI } from './modules/ui/applyIndicatorChang
                 }
                 
                 Logger.success('Document content updated, fields parsed for record:', currentRecord, 'count:', fields.length);
+                break;
+            
+            case 'referenceDefinitions':
+                fieldReferences.receive(message);
+                refreshReferenceFields();
+                break;
+            
+            case 'referenceSourcesChanged':
+                fieldReferences.reset();
+                fieldReferences.request(fields);
                 break;
             
             case 'saveSuccess':
@@ -6058,6 +6117,8 @@ try {
         if (typeof applySflpagRepetition !== 'undefined') {window.__TESTS.applySflpagRepetition = applySflpagRepetition;}
         if (typeof parseFileMetadata !== 'undefined') {window.__TESTS.parseFileMetadata = parseFileMetadata;}
         if (typeof parseDspfFields !== 'undefined') {window.__TESTS.parseDspfFields = parseDspfFields;}
+        window.__TESTS.fieldReferences = fieldReferences;
+        window.__TESTS.generateFieldHtml = generateFieldHtml;
         window.__TESTS.getFields = __getFieldsForTests;
         window.__TESTS.setCurrentDocument = __setCurrentDocumentForTests;
         window.__TESTS.getCurrentDocument = __getCurrentDocumentForTests;

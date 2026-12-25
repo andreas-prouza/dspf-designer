@@ -2,6 +2,19 @@
 
 All notable changes to the "dspf-designer" extension will be documented in this file.
 
+## [Unreleased]
+### ✨ Added
+- Fields defined by reference (`R` with `REFFLD` or `REF`) are shown with the type, length and decimals of the referenced database field. The definition is read from the PF and LF sources of the local project, using the dependency list of OBI (Object Builder for i) if there is one, or from the IBM i that `Code for IBM i` is connected to, using its library list for `*LIBL`. The DDS source is not changed.
+- If the definition of a referenced field is not found, or sources with the same name define it differently, the designer asks for its location. The answer is remembered and can be changed with `Choose location...` in the properties of the field. With a connection, the object in a library or in `*LIBL` can be used instead of the source.
+
+### 🐛 Fixed
+- A field that is dragged moves by the distance the mouse has moved. Before, its left edge jumped to the mouse pointer.
+- Moving or editing a reference field no longer writes the `R` in the wrong column, adds a `0` or removes the reference fields that follow it.
+- Applying changes to a reference field no longer removes its `EDTCDE`, `EDTWRD` or `EDTMSK`.
+- Keywords such as `COLOR` and `EDTCDE` are no longer also applied to the reference fields before the field they belong to.
+- Reference fields with a name of 10 characters are shown.
+- The file name of a `REFFLD` that is continued with `-` on the next line is read correctly.
+
 ## [2.9.0] 2026-11-08
 ### ✨ Added
 - Record format creation wizard created:

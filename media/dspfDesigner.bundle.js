@@ -76,26 +76,30 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _modules_ui_processMultiLineContinuation_js__WEBPACK_IMPORTED_MODULE_68__ = __webpack_require__(83);
 /* harmony import */ var _modules_ui_scanIndicatorsBackward_js__WEBPACK_IMPORTED_MODULE_69__ = __webpack_require__(84);
 /* harmony import */ var _modules_ui_scanAttributeLinesAfterField_js__WEBPACK_IMPORTED_MODULE_70__ = __webpack_require__(85);
-/* harmony import */ var _modules_ui_showNotification_js__WEBPACK_IMPORTED_MODULE_71__ = __webpack_require__(86);
-/* harmony import */ var _modules_ui_updateDocumentInEditor_js__WEBPACK_IMPORTED_MODULE_72__ = __webpack_require__(87);
-/* harmony import */ var _modules_ui_buildVariableTypeAndUsage_js__WEBPACK_IMPORTED_MODULE_73__ = __webpack_require__(88);
-/* harmony import */ var _modules_ui_generateConstantFieldLines_js__WEBPACK_IMPORTED_MODULE_74__ = __webpack_require__(89);
-/* harmony import */ var _modules_ui_generateFieldDspatrLines_js__WEBPACK_IMPORTED_MODULE_75__ = __webpack_require__(90);
-/* harmony import */ var _modules_ui_generateFieldColorLines_js__WEBPACK_IMPORTED_MODULE_76__ = __webpack_require__(91);
-/* harmony import */ var _modules_ui_generateFieldCheckLines_js__WEBPACK_IMPORTED_MODULE_77__ = __webpack_require__(92);
-/* harmony import */ var _modules_ui_generateFieldEdtcdeLines_js__WEBPACK_IMPORTED_MODULE_78__ = __webpack_require__(93);
-/* harmony import */ var _modules_ui_generateFieldEditKeywordsLines_js__WEBPACK_IMPORTED_MODULE_79__ = __webpack_require__(94);
-/* harmony import */ var _modules_ui_generateFieldValuesLines_js__WEBPACK_IMPORTED_MODULE_80__ = __webpack_require__(95);
-/* harmony import */ var _modules_ui_generateFieldDftLines_js__WEBPACK_IMPORTED_MODULE_81__ = __webpack_require__(96);
-/* harmony import */ var _modules_ui_generateFieldDftvalLines_js__WEBPACK_IMPORTED_MODULE_82__ = __webpack_require__(97);
-/* harmony import */ var _modules_ui_generateFieldCntfldLines_js__WEBPACK_IMPORTED_MODULE_83__ = __webpack_require__(98);
-/* harmony import */ var _modules_ui_generateFieldErrmsgLines_js__WEBPACK_IMPORTED_MODULE_84__ = __webpack_require__(99);
-/* harmony import */ var _modules_ui_generateFieldMsgidLines_js__WEBPACK_IMPORTED_MODULE_85__ = __webpack_require__(100);
-/* harmony import */ var _modules_ui_generateFieldReffldLines_js__WEBPACK_IMPORTED_MODULE_86__ = __webpack_require__(101);
-/* harmony import */ var _modules_ui_generateFieldTextLines_js__WEBPACK_IMPORTED_MODULE_87__ = __webpack_require__(102);
-/* harmony import */ var _modules_ui_generateDdsLineWithIndicators_js__WEBPACK_IMPORTED_MODULE_88__ = __webpack_require__(103);
-/* harmony import */ var _modules_ui_applyIndicatorChangesToField_js__WEBPACK_IMPORTED_MODULE_89__ = __webpack_require__(104);
+/* harmony import */ var _modules_ui_showNotification_js__WEBPACK_IMPORTED_MODULE_71__ = __webpack_require__(88);
+/* harmony import */ var _modules_ui_updateDocumentInEditor_js__WEBPACK_IMPORTED_MODULE_72__ = __webpack_require__(89);
+/* harmony import */ var _modules_ui_buildVariableTypeAndUsage_js__WEBPACK_IMPORTED_MODULE_73__ = __webpack_require__(90);
+/* harmony import */ var _modules_ui_generateConstantFieldLines_js__WEBPACK_IMPORTED_MODULE_74__ = __webpack_require__(91);
+/* harmony import */ var _modules_ui_generateFieldDspatrLines_js__WEBPACK_IMPORTED_MODULE_75__ = __webpack_require__(92);
+/* harmony import */ var _modules_ui_generateFieldColorLines_js__WEBPACK_IMPORTED_MODULE_76__ = __webpack_require__(93);
+/* harmony import */ var _modules_ui_generateFieldCheckLines_js__WEBPACK_IMPORTED_MODULE_77__ = __webpack_require__(94);
+/* harmony import */ var _modules_ui_generateFieldEdtcdeLines_js__WEBPACK_IMPORTED_MODULE_78__ = __webpack_require__(95);
+/* harmony import */ var _modules_ui_generateFieldEditKeywordsLines_js__WEBPACK_IMPORTED_MODULE_79__ = __webpack_require__(96);
+/* harmony import */ var _modules_ui_generateFieldValuesLines_js__WEBPACK_IMPORTED_MODULE_80__ = __webpack_require__(97);
+/* harmony import */ var _modules_ui_generateFieldDftLines_js__WEBPACK_IMPORTED_MODULE_81__ = __webpack_require__(98);
+/* harmony import */ var _modules_ui_generateFieldDftvalLines_js__WEBPACK_IMPORTED_MODULE_82__ = __webpack_require__(99);
+/* harmony import */ var _modules_ui_generateFieldCntfldLines_js__WEBPACK_IMPORTED_MODULE_83__ = __webpack_require__(100);
+/* harmony import */ var _modules_ui_generateFieldErrmsgLines_js__WEBPACK_IMPORTED_MODULE_84__ = __webpack_require__(101);
+/* harmony import */ var _modules_ui_generateFieldMsgidLines_js__WEBPACK_IMPORTED_MODULE_85__ = __webpack_require__(102);
+/* harmony import */ var _modules_ui_generateFieldReffldLines_js__WEBPACK_IMPORTED_MODULE_86__ = __webpack_require__(103);
+/* harmony import */ var _modules_utils_ddsLine_js__WEBPACK_IMPORTED_MODULE_87__ = __webpack_require__(86);
+/* harmony import */ var _modules_ui_fieldReferences_js__WEBPACK_IMPORTED_MODULE_88__ = __webpack_require__(87);
+/* harmony import */ var _modules_ui_generateFieldTextLines_js__WEBPACK_IMPORTED_MODULE_89__ = __webpack_require__(104);
+/* harmony import */ var _modules_ui_generateDdsLineWithIndicators_js__WEBPACK_IMPORTED_MODULE_90__ = __webpack_require__(105);
+/* harmony import */ var _modules_ui_applyIndicatorChangesToField_js__WEBPACK_IMPORTED_MODULE_91__ = __webpack_require__(106);
 /* module decorator */ module = __webpack_require__.hmd(module);
+
+
 
 
 
@@ -214,6 +218,10 @@ __webpack_require__.r(__webpack_exports__);
     let currentZoom = Number.isFinite(initialConfig.zoom) ? initialConfig.zoom : 1;
     let hasUserDefinedZoom = Number.isFinite(initialConfig.zoom);
     let fileMetadata = { ref: null }; // File-level metadata (REF keyword, etc.)
+    const fieldReferences = (0,_modules_ui_fieldReferences_js__WEBPACK_IMPORTED_MODULE_88__.createFieldReferences)({
+        postMessage: (message) => vscode.postMessage(message),
+        getFileRef: () => fileMetadata.ref
+    });
     let indicatorSimulationEnabled = false; // Preview-only indicator simulation (SDA-like)
     let activePreviewIndicators = new Set();
     let indicatorSimulationShortcutBound = false;
@@ -311,6 +319,7 @@ __webpack_require__.r(__webpack_exports__);
                 getCurrentDisplaySize: () => currentDisplaySize,
                 getCurrentZoom: () => currentZoom,
                 getWindowDimensions,
+                getFields: () => fields,
                 moveField,
                 createField
             });
@@ -787,7 +796,7 @@ __webpack_require__.r(__webpack_exports__);
     // Shared: compute display text, width, color and classes for a field (Designer/Preview)
     function computeFieldDisplay(field, mode = 'designer') {
         return (0,_modules_ui_computeFieldDisplay_js__WEBPACK_IMPORTED_MODULE_44__.computeFieldDisplay)({
-            field,
+            field: fieldReferences.getDisplayField(field),
             mode,
             ColorUtils: _modules_utils_colorUtils_js__WEBPACK_IMPORTED_MODULE_0__.ColorUtils,
             ScreenCoordinates: _modules_utils_screenCoordinates_js__WEBPACK_IMPORTED_MODULE_1__.ScreenCoordinates,
@@ -843,7 +852,8 @@ __webpack_require__.r(__webpack_exports__);
             ScreenCoordinates: _modules_utils_screenCoordinates_js__WEBPACK_IMPORTED_MODULE_1__.ScreenCoordinates,
             getCurrentDisplaySize: () => currentDisplaySize,
             setupFieldElement,
-            getFieldDisplayText
+            getFieldDisplayText,
+            getDisplayField: fieldReferences.getDisplayField
         });
     }
     
@@ -856,7 +866,8 @@ __webpack_require__.r(__webpack_exports__);
             ScreenCoordinates: _modules_utils_screenCoordinates_js__WEBPACK_IMPORTED_MODULE_1__.ScreenCoordinates,
             getCurrentDisplaySize: () => currentDisplaySize,
             setupFieldElement,
-            getFieldDisplayText
+            getFieldDisplayText,
+            getDisplayField: fieldReferences.getDisplayField
         });
     }
     
@@ -958,7 +969,8 @@ __webpack_require__.r(__webpack_exports__);
             setIndicatorButtonState,
             indicatorConfigurations,
             applyFieldProperties,
-            deleteField
+            deleteField,
+            referenceInfo: fieldReferences.describe(field)
         });
     }
     
@@ -1439,6 +1451,7 @@ __webpack_require__.r(__webpack_exports__);
             Logger: _modules_core_logger_js__WEBPACK_IMPORTED_MODULE_6__.Logger,
             ScreenCoordinates: _modules_utils_screenCoordinates_js__WEBPACK_IMPORTED_MODULE_1__.ScreenCoordinates,
             parseDspfForPreview,
+            getDisplayField: fieldReferences.getDisplayField,
             generateWindowFieldHtml,
             generateFieldHtml,
             setupPreviewDisplaySizeListeners: _modules_ui_previewDisplaySizeListeners_js__WEBPACK_IMPORTED_MODULE_16__.setupPreviewDisplaySizeListeners,
@@ -1972,7 +1985,7 @@ __webpack_require__.r(__webpack_exports__);
         // Visual copies render with same opacity as original
         
         // Calculate line wrapping for character fields that exceed screen width
-        const segments = _modules_utils_screenCoordinates_js__WEBPACK_IMPORTED_MODULE_1__.ScreenCoordinates.calculateFieldWrapping(field, currentDisplaySize);
+        const segments = _modules_utils_screenCoordinates_js__WEBPACK_IMPORTED_MODULE_1__.ScreenCoordinates.calculateFieldWrapping(fieldReferences.getDisplayField(field), currentDisplaySize);
         
         if (segments.length === 1) {
             // Single line field - render normally
@@ -2342,7 +2355,8 @@ __webpack_require__.r(__webpack_exports__);
             // Check if this is a different field/record/constant definition
             const hasConstant = prevTrim.match(/\d+\s+\d+'/);
             const isRecordDef = prevTrim.match(/^.{0,5}A\s+R\s+\w+/);
-            const hasFieldName = prevLine.length >= 28 && /^[A-Z_][A-Z0-9_]*$/i.test(prevLine.substring(18, 28).trim());
+            const hasFieldName = (0,_modules_utils_ddsLine_js__WEBPACK_IMPORTED_MODULE_87__.isFieldDefinitionLine)(prevLine)
+                || (prevLine.length >= 28 && /^[A-Z_][A-Z0-9_]*$/i.test(prevLine.substring(18, 28).trim()));
             
             if (isRecordDef || hasConstant || hasFieldName) {
                 // This is a different field - stop
@@ -2419,7 +2433,7 @@ __webpack_require__.r(__webpack_exports__);
             const hasConstant = nextTrim.match(/\d+\s+\d+'/);
             const isRecordDef = nextTrim.match(/^.{0,5}A\s+R\s+\w+/);
             
-            if (isRecordDef || hasConstant || parsedNextKeyword) {
+            if (isRecordDef || hasConstant || parsedNextKeyword || (0,_modules_utils_ddsLine_js__WEBPACK_IMPORTED_MODULE_87__.isFieldDefinitionLine)(nextLine)) {
                 break;
             }
             
@@ -3360,7 +3374,7 @@ __webpack_require__.r(__webpack_exports__);
     
     // Helper: Generate a DDS line with optional indicators
     function generateDdsLineWithIndicators(keyword, indicatorsOrGroups) {
-        return (0,_modules_ui_generateDdsLineWithIndicators_js__WEBPACK_IMPORTED_MODULE_88__.generateDdsLineWithIndicatorsUI)({
+        return (0,_modules_ui_generateDdsLineWithIndicators_js__WEBPACK_IMPORTED_MODULE_90__.generateDdsLineWithIndicatorsUI)({
             keyword,
             indicatorsOrGroups,
             IndicatorUtils: _modules_utils_indicatorUtils_js__WEBPACK_IMPORTED_MODULE_2__.IndicatorUtils
@@ -3370,7 +3384,7 @@ __webpack_require__.r(__webpack_exports__);
     // Helper: Apply indicator changes from indicatorConfigurations Map back to field object
     // This ensures that any edits made through the IBM i modal are reflected in DDS generation
     function applyIndicatorChangesToField(field) {
-        return (0,_modules_ui_applyIndicatorChangesToField_js__WEBPACK_IMPORTED_MODULE_89__.applyIndicatorChangesToFieldUI)({
+        return (0,_modules_ui_applyIndicatorChangesToField_js__WEBPACK_IMPORTED_MODULE_91__.applyIndicatorChangesToFieldUI)({
             field,
             indicatorConfigurations,
             Logger: _modules_core_logger_js__WEBPACK_IMPORTED_MODULE_6__.Logger
@@ -3462,7 +3476,7 @@ __webpack_require__.r(__webpack_exports__);
 
     // Helper: Generate TEXT keyword lines for a field
     function generateFieldTextLines(field) {
-        return (0,_modules_ui_generateFieldTextLines_js__WEBPACK_IMPORTED_MODULE_87__.generateFieldTextLinesUI)({
+        return (0,_modules_ui_generateFieldTextLines_js__WEBPACK_IMPORTED_MODULE_89__.generateFieldTextLinesUI)({
             field
         });
     }
@@ -3871,7 +3885,9 @@ __webpack_require__.r(__webpack_exports__);
         const textLines = generateFieldTextLines(field);
         
         // Build main line with indicators
-        const mainLine = `     A${indicatorPrefix}${fieldNamePadded} ${typePartPadded} ${rowStr}${rowColSeparator}${colStr}${attributes}`;
+        // Position 29 is R for a field that is defined by reference.
+        const referenceFlag = field.dataType === 'reference' ? 'R' : ' ';
+        const mainLine = `     A${indicatorPrefix}${fieldNamePadded}${referenceFlag}${typePartPadded} ${rowStr}${rowColSeparator}${colStr}${attributes}`;
         
         // Combine: field indicator lines BEFORE main + main + keyword lines.
         // Preserve original keyword order when available from parser.
@@ -4066,7 +4082,7 @@ __webpack_require__.r(__webpack_exports__);
                 // The type spec can be: "10A", "10", "10Y 0", or with spaces "64   O"
                 // Anchor to ^ and test against content from column 18 onwards to avoid matching
                 // keyword args (e.g. XXX 0001 inside MSGID(...)) as a field name pattern.
-                const hasFieldNameInLine = /^[A-Z_][A-Z0-9_@#$]{0,9}\s+(?:\d+[A-Z]?|L|T|Z|R)\b/i.test(line.substring(18).trim());
+                const hasFieldNameInLine = (0,_modules_utils_ddsLine_js__WEBPACK_IMPORTED_MODULE_87__.isFieldDefinitionLine)(line) || /^[A-Z_][A-Z0-9_@#$]{0,9}\s+(?:\d+[A-Z]?|L|T|Z|R)\b/i.test(line.substring(18).trim());
                 const hasAttributeKeyword = _modules_core_ddsConstants_js__WEBPACK_IMPORTED_MODULE_7__.attributeContentRegex.test(trimmedLine);
                 const isAttributeOnlyLine = !hasFieldNameInLine && hasAttributeKeyword;
                 const hasHiddenUsage = /\b(?:\d+[A-Z]?|L|T|Z|R)\s+(?:\d+H|H)(?:\s|$)/i.test(trimmedLine);
@@ -4242,7 +4258,7 @@ __webpack_require__.r(__webpack_exports__);
                         trimmedLine.includes('SFLCTL')
                     );
                     
-                    const hasFieldNameInLine = /^[A-Z_][A-Z0-9_@#$]{0,9}\s+(?:\d+[A-Z]?|L|T|Z|R)\b/i.test(line.substring(18).trim());
+                    const hasFieldNameInLine = (0,_modules_utils_ddsLine_js__WEBPACK_IMPORTED_MODULE_87__.isFieldDefinitionLine)(line) || /^[A-Z_][A-Z0-9_@#$]{0,9}\s+(?:\d+[A-Z]?|L|T|Z|R)\b/i.test(line.substring(18).trim());
                     const hasAttributeKeyword = _modules_core_ddsConstants_js__WEBPACK_IMPORTED_MODULE_7__.attributeContentRegex.test(trimmedLine);
                     const isAttributeOnlyLine = !hasFieldNameInLine && hasAttributeKeyword;
                     const hasHiddenUsage = /\b(?:\d+[A-Z]?|L|T|Z|R)\s+(?:\d+H|H)(?:\s|$)/i.test(trimmedLine);
@@ -4281,6 +4297,8 @@ __webpack_require__.r(__webpack_exports__);
                 }
             });
         }
+
+        fieldReferences.request(fields);
 
         renderDesignerHiddenFieldsSummary();
 
@@ -4480,7 +4498,7 @@ __webpack_require__.r(__webpack_exports__);
             return;
         }
 
-        const rows = hiddenFields.map(field => {
+        const rows = hiddenFields.map(fieldReferences.getDisplayField).map(field => {
             const lengthText = typeof field.length === 'number' ? String(field.length) : '-';
             const decimalsText = typeof field.decimals === 'number' ? String(field.decimals) : '0';
             return `
@@ -4815,7 +4833,7 @@ __webpack_require__.r(__webpack_exports__);
         // Check if position 6 has 'O' (OR format)
         const varHasOrPrefix = line.length > 6 && line[6] === 'O';
         const startPos = varHasOrPrefix ? 7 : 6; // Skip 'AO ' or 'A '
-        const content = line.substring(startPos).trim();
+        const content = (0,_modules_utils_ddsLine_js__WEBPACK_IMPORTED_MODULE_87__.separateReferenceFlag)(line).substring(startPos).trim();
         _modules_core_logger_js__WEBPACK_IMPORTED_MODULE_6__.Logger.debug(`Parsing content (hasOrPrefix=${varHasOrPrefix}): "${content}"`);
         
         // Split by whitespace and filter empty strings
@@ -4963,6 +4981,20 @@ __webpack_require__.r(__webpack_exports__);
             isHidden: normalizedUsage === 'H',
             value: ''
         };
+        
+        if (typeInfo.dataType === 'reference') {
+            // A number next to the R overrides the length of the referenced field. The token based
+            // parsing above takes it for decimals, so read it from its fixed columns.
+            const override = (0,_modules_ui_fieldReferences_js__WEBPACK_IMPORTED_MODULE_88__.parseReferenceOverride)(line);
+            if (override) {
+                fieldObj.referenceOverride = override;
+            }
+            // Versions up to 2.9.0 wrote "R <length> <usage>" right-aligned, with 0 for no override.
+            if (line[28] !== 'R' && usageInfo.decimals > 0) {
+                fieldObj.referenceOverride = { length: String(usageInfo.decimals), typeChar: '', decimals: '' };
+            }
+            fieldObj.decimals = 0;
+        }
         
         // Store inline indicators if found (these will be merged with backward scan indicators)
         if (indicatorsFound.length > 0) {
@@ -5154,6 +5186,25 @@ __webpack_require__.r(__webpack_exports__);
     }
     
 
+    // Redraw after the definitions of referenced fields have arrived.
+    function refreshReferenceFields() {
+        if (!fields.some(field => field.dataType === 'reference')) {
+            return;
+        }
+        const selected = selectedField;
+        parseDspfFields(currentDocument);
+        if (selected) {
+            const field = fields.find(f => f.name === selected.name && f.row === selected.row && f.col === selected.col);
+            if (field) {
+                selectField(field);
+            }
+        }
+        const activeView = document.querySelector('.view.active');
+        if (activeView && activeView.id === 'preview-view') {
+            updatePreviewView();
+        }
+    }
+
     // Handle messages from the extension
     window.addEventListener('message', event => {
         const message = event.data;
@@ -5268,6 +5319,16 @@ __webpack_require__.r(__webpack_exports__);
                 }
                 
                 _modules_core_logger_js__WEBPACK_IMPORTED_MODULE_6__.Logger.success('Document content updated, fields parsed for record:', currentRecord, 'count:', fields.length);
+                break;
+            
+            case 'referenceDefinitions':
+                fieldReferences.receive(message);
+                refreshReferenceFields();
+                break;
+            
+            case 'referenceSourcesChanged':
+                fieldReferences.reset();
+                fieldReferences.request(fields);
                 break;
             
             case 'saveSuccess':
@@ -6156,6 +6217,8 @@ try {
         if (typeof applySflpagRepetition !== 'undefined') {window.__TESTS.applySflpagRepetition = applySflpagRepetition;}
         if (typeof parseFileMetadata !== 'undefined') {window.__TESTS.parseFileMetadata = parseFileMetadata;}
         if (typeof parseDspfFields !== 'undefined') {window.__TESTS.parseDspfFields = parseDspfFields;}
+        window.__TESTS.fieldReferences = fieldReferences;
+        window.__TESTS.generateFieldHtml = generateFieldHtml;
         window.__TESTS.getFields = __getFieldsForTests;
         window.__TESTS.setCurrentDocument = __setCurrentDocumentForTests;
         window.__TESTS.getCurrentDocument = __getCurrentDocumentForTests;
@@ -7336,6 +7399,7 @@ function setupDragAndDrop({
     getCurrentDisplaySize,
     getCurrentZoom,
     getWindowDimensions,
+    getFields,
     moveField,
     createField
 }) {
@@ -7364,6 +7428,33 @@ function setupDragAndDrop({
             Logger.debug('Drag ended for:', this.dataset.type);
         });
     });
+
+    // Position of the mouse in the canvas, in pixels without zoom.
+    const getCanvasPoint = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const zoom = getCurrentZoom ? getCurrentZoom() : 1;
+        return { x: (e.clientX - rect.left) / zoom, y: (e.clientY - rect.top) / zoom };
+    };
+
+    // Where an existing field was grabbed.
+    let grabPoint = null;
+    canvas.addEventListener('dragstart', function(e) {
+        grabPoint = getCanvasPoint(e);
+    });
+
+    // A field is moved by the distance the mouse has moved, wherever it was grabbed.
+    const moveByDragDistance = (fieldId, e) => {
+        const field = getFields().find(f => f.id === fieldId);
+        if (!field || !grabPoint) {
+            return;
+        }
+        const point = getCanvasPoint(e);
+        const distance = ScreenCoordinates.sizeFromPixels(point.y - grabPoint.y, point.x - grabPoint.x);
+        const screen = ScreenCoordinates.getScreenDimensions(getCurrentDisplaySize());
+        const limit = (value, max) => Math.min(Math.max(1, value), max);
+        grabPoint = null;
+        moveField(fieldId, limit(field.row + distance.rows, screen.rows), limit(field.col + distance.cols, screen.cols));
+    };
 
     canvas.addEventListener('dragover', function(e) {
         e.preventDefault();
@@ -7435,7 +7526,7 @@ function setupDragAndDrop({
             const dropData = JSON.parse(data);
             if (dropData.type === 'existing-field') {
                 Logger.debug('Moving existing field:', dropData.fieldId);
-                moveField(dropData.fieldId, row, col);
+                moveByDragDistance(dropData.fieldId, e);
             } else {
                 createField(data, row, col);
             }
@@ -36700,6 +36791,11 @@ function moveField(options) {
     const oldRow = field.row;
     const oldCol = field.col;
 
+    if (newRow === oldRow && newCol === oldCol) {
+        selectField(field);
+        return;
+    }
+
     Logger.debug(`Moving field ${field.name} from (${oldRow},${oldCol}) to (${newRow},${newCol}) in record: ${currentRecord || 'ALL'}`);
 
     field.row = newRow;
@@ -37642,7 +37738,8 @@ function showFieldProperties({
     setIndicatorButtonState,
     indicatorConfigurations,
     applyFieldProperties,
-    deleteField
+    deleteField,
+    referenceInfo = null
 }) {
     const propertiesPanel = document.getElementById('field-properties');
 
@@ -37939,6 +38036,7 @@ function showFieldProperties({
                             <option value="double" ${normalizedDataTypeForUi === 'double' ? 'selected' : ''}>Double Byte</option>
                         </select>
                     </div>
+                    ${referenceInfo ? '<div class="property-group" id="prop-reference-info" style="font-size: 12px; opacity: 0.8;"></div>' : ''}
                     <div class="property-group">
                         <label>Shift</label>
                         <select id="prop-shift">
@@ -37956,12 +38054,12 @@ function showFieldProperties({
                     </div>
                     <div class="property-group">
                         <label>Length</label>
-                        <input type="number" id="prop-length" value="${field.length || ''}" min="1" max="9999" ${(field.type === 'constant' || field.dataType === 'reference' || field.dataType === 'date' || field.dataType === 'time' || field.dataType === 'timestamp') ? 'readonly style="background-color: #2d2d2d; cursor: not-allowed;"' : ''} />
+                        <input type="number" id="prop-length" value="${(referenceInfo ? referenceInfo.length : field.length) || ''}" min="1" max="9999" ${(field.type === 'constant' || field.dataType === 'reference' || field.dataType === 'date' || field.dataType === 'time' || field.dataType === 'timestamp') ? 'readonly style="background-color: #2d2d2d; cursor: not-allowed;"' : ''} />
                     </div>
                     ${field.type !== 'constant' ? `
                     <div class="property-group">
                         <label>Decimals</label>
-                        <input type="number" id="prop-decimals" value="${field.decimals || 0}" min="0" ${(field.dataType === 'character' || field.dataType === 'reference' || field.dataType === 'double' || field.dataType === 'date' || field.dataType === 'time' || field.dataType === 'timestamp') ? 'readonly style="background-color: #2d2d2d; cursor: not-allowed;"' : ''} />
+                        <input type="number" id="prop-decimals" value="${(referenceInfo ? referenceInfo.decimals : field.decimals) || 0}" min="0" ${(field.dataType === 'character' || field.dataType === 'reference' || field.dataType === 'double' || field.dataType === 'date' || field.dataType === 'time' || field.dataType === 'timestamp') ? 'readonly style="background-color: #2d2d2d; cursor: not-allowed;"' : ''} />
                     </div>
                     ` : ''}
                     ${field.type === 'constant' ? `
@@ -38739,6 +38837,22 @@ function showFieldProperties({
             lengthInput.value = '8';
         } else if (type === 'timestamp') {
             lengthInput.value = '26';
+        }
+    }
+
+    const referenceInfoElement = document.getElementById('prop-reference-info');
+    if (referenceInfo && referenceInfoElement) {
+        referenceInfoElement.textContent = referenceInfo.text;
+        if (referenceInfo.chooseLocation) {
+            const chooseLink = document.createElement('a');
+            chooseLink.href = '#';
+            chooseLink.textContent = 'Choose location...';
+            chooseLink.style.display = 'block';
+            chooseLink.addEventListener('click', (event) => {
+                event.preventDefault();
+                referenceInfo.chooseLocation();
+            });
+            referenceInfoElement.appendChild(chooseLink);
         }
     }
 
@@ -39985,6 +40099,15 @@ function applyFieldProperties({
                 }
             }
 
+            if (field.dataType === 'reference') {
+                // The panel shows the length and decimals of the referenced field; they are not in the source.
+                const wasReference = oldField.dataType === 'reference';
+                field.length = wasReference ? oldField.length : 0;
+                field.decimals = wasReference ? oldField.decimals : 0;
+            } else {
+                delete field.referenceOverride;
+            }
+
             const shiftSelect = document.getElementById('prop-shift');
             const isShiftReadOnlyForZonedOutputOnly = field.dataType === 'zoned' && field.usage === 'O';
 
@@ -40252,7 +40375,7 @@ function applyFieldProperties({
             } else {
                 delete field.edtcde;
             }
-        } else {
+        } else if (field.dataType !== 'reference') {
             delete field.edtcde;
         }
 
@@ -40270,7 +40393,7 @@ function applyFieldProperties({
             } else {
                 delete field.edtwrd;
             }
-        } else {
+        } else if (field.dataType !== 'reference') {
             delete field.edtwrd;
         }
 
@@ -40281,7 +40404,7 @@ function applyFieldProperties({
             } else {
                 delete field.edtmsk;
             }
-        } else {
+        } else if (field.dataType !== 'reference') {
             delete field.edtmsk;
         }
 
@@ -42332,6 +42455,7 @@ function updatePreviewView(options) {
         Logger,
         ScreenCoordinates,
         parseDspfForPreview,
+        getDisplayField = (value) => value,
         generateWindowFieldHtml,
         generateFieldHtml,
         setupPreviewDisplaySizeListeners,
@@ -42411,6 +42535,7 @@ function updatePreviewView(options) {
             field.recordName === currentRecord &&
             !field.isBackgroundRecord
         )
+        .map(field => getDisplayField(field))
         .map(field => [`${field.recordName || ''}|${field.name}|${field.dataType}|${field.length}|${field.decimals}`, field])
     ).values());
 
@@ -43445,7 +43570,8 @@ function renderField(options) {
         ScreenCoordinates,
         getCurrentDisplaySize,
         setupFieldElement,
-        getFieldDisplayText
+        getFieldDisplayText,
+        getDisplayField = (value) => value
     } = options;
 
     const canvas = document.getElementById('fields-container');
@@ -43455,7 +43581,8 @@ function renderField(options) {
     }
 
     // Calculate line wrapping for character fields that exceed screen width
-    const segments = ScreenCoordinates.calculateFieldWrapping(field, getCurrentDisplaySize());
+    const displayField = getDisplayField(field);
+    const segments = ScreenCoordinates.calculateFieldWrapping(displayField, getCurrentDisplaySize());
 
     if (segments.length === 1) {
         // Single line field - render normally
@@ -43487,8 +43614,8 @@ function renderField(options) {
             fieldElement.style.width = `${segment.length * 8}px`;
 
             // Update content to show only this segment
-            const fieldLength = field.length || 10;
-            const fullDisplayValue = getFieldDisplayText(field, fieldLength);
+            const fieldLength = displayField.length || 10;
+            const fullDisplayValue = getFieldDisplayText(displayField, fieldLength);
             const startOffset = segments.slice(0, index).reduce((sum, seg) => sum + seg.length, 0);
             const segmentValue = fullDisplayValue.substring(startOffset, startOffset + segment.length);
             fieldElement.textContent = segmentValue;
@@ -43517,7 +43644,8 @@ function renderWindowField(options) {
         ScreenCoordinates,
         getCurrentDisplaySize,
         setupFieldElement,
-        getFieldDisplayText
+        getFieldDisplayText,
+        getDisplayField = (value) => value
     } = options;
 
     const canvas = document.getElementById('fields-container');
@@ -43529,7 +43657,8 @@ function renderWindowField(options) {
     Logger.window(`RENDER START: ${field.name} has field.length=${field.length}`);
 
     // Calculate line wrapping for character fields that exceed screen width
-    const segments = ScreenCoordinates.calculateFieldWrapping(field, getCurrentDisplaySize());
+    const displayField = getDisplayField(field);
+    const segments = ScreenCoordinates.calculateFieldWrapping(displayField, getCurrentDisplaySize());
 
     if (segments.length === 1) {
         // Single line field - render normally
@@ -43569,8 +43698,8 @@ function renderWindowField(options) {
             fieldElement.style.width = `${segment.length * 8}px`;
 
             // Update content to show only this segment
-            const fieldLength = field.length || 10;
-            const fullDisplayValue = getFieldDisplayText(field, fieldLength);
+            const fieldLength = displayField.length || 10;
+            const fullDisplayValue = getFieldDisplayText(displayField, fieldLength);
             const startOffset = segments.slice(0, index).reduce((sum, seg) => sum + seg.length, 0);
             const segmentValue = fullDisplayValue.substring(startOffset, startOffset + segment.length);
             fieldElement.textContent = segmentValue;
@@ -44929,6 +45058,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   scanAttributeLinesAfterField: () => (/* binding */ scanAttributeLinesAfterField)
 /* harmony export */ });
+/* harmony import */ var _utils_ddsLine_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(86);
+/* harmony import */ var _fieldReferences_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(87);
+
+
+
 // Shared attribute/color scanner to unify Designer and Preview parsing
 function scanAttributeLinesAfterField({
     options,
@@ -45396,7 +45530,7 @@ function scanAttributeLinesAfterField({
     const inlineReffld = parseReffldFromLine(baseLine, 0);
     if (inlineReffld && inlineReffld.rawLines.length > 0) {
         addKeywordOrder('REFFLD');
-        const normalizedRaw = inlineReffld.rawLines.join(' ').replace(/\s+/g, ' ').trim();
+        const normalizedRaw = (0,_fieldReferences_js__WEBPACK_IMPORTED_MODULE_1__.joinContinuationLines)(inlineReffld.rawLines);
         field.reffld = {
             raw: normalizedRaw,
             rawLines: inlineReffld.rawLines
@@ -45469,7 +45603,7 @@ function scanAttributeLinesAfterField({
                                     indicatorAreaContent.length > 0 &&
                                     contentAfterColumn18 === '';
 
-        const hasFieldName = /^[A-Z_][A-Z0-9_]{0,9}\s+\d+[A-Z]?/i.test(contentAfterColumn18);
+        const hasFieldName = (0,_utils_ddsLine_js__WEBPACK_IMPORTED_MODULE_0__.isFieldDefinitionLine)(nextLine) || /^[A-Z_][A-Z0-9_]{0,9}\s+\d+[A-Z]?/i.test(contentAfterColumn18);
         const hasConstant = nextTrimmed.match(/\d+\s+\d+'/);
         const isRecordDef = nextTrimmed.match(/^A\s+R\s+\w+/);
         const isBlank = nextTrimmed === '' || nextTrimmed === 'A';
@@ -45856,7 +45990,7 @@ function scanAttributeLinesAfterField({
         const parsedReffld = parseReffldFromLine(nextLine, lineOffset);
         if (parsedReffld && parsedReffld.rawLines.length > 0) {
             addKeywordOrder('REFFLD');
-            const rawReffld = parsedReffld.rawLines.join(' ').replace(/\s+/g, ' ').trim();
+            const rawReffld = (0,_fieldReferences_js__WEBPACK_IMPORTED_MODULE_1__.joinContinuationLines)(parsedReffld.rawLines);
             if (rawReffld.length > 0) {
                 field.reffld = {
                     raw: rawReffld,
@@ -45981,6 +46115,235 @@ function scanAttributeLinesAfterField({
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   isFieldDefinitionLine: () => (/* binding */ isFieldDefinitionLine),
+/* harmony export */   separateReferenceFlag: () => (/* binding */ separateReferenceFlag)
+/* harmony export */ });
+// True if the line defines a named field, based on the fixed DDS columns: name in 19-28,
+// R in 29 or a length, or one of the types L, T and Z that have no length.
+function isFieldDefinitionLine(line) {
+    return line[5] === 'A'
+        && line[6] !== '*'
+        && line[16] !== 'R'
+        && /^[A-Z_@#$][A-Z0-9_@#$]* *$/i.test(line.substring(18, 28))
+        && /^\s*(?:\d|[RLTZ](?:\s|\d|$))/i.test(line.substring(28));
+}
+
+// A name of 10 characters touches the R in column 29. Separates them for token based parsing.
+function separateReferenceFlag(line) {
+    return /^[A-Z_@#$][A-Z0-9_@#$]{9}R(?:\s|$)/i.test(line.substring(18, 30))
+        ? `${line.substring(0, 28)} ${line.substring(28)}`
+        : line;
+}
+
+
+/***/ }),
+/* 87 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   createFieldReferences: () => (/* binding */ createFieldReferences),
+/* harmony export */   getFieldReference: () => (/* binding */ getFieldReference),
+/* harmony export */   joinContinuationLines: () => (/* binding */ joinContinuationLines),
+/* harmony export */   parseReferenceOverride: () => (/* binding */ parseReferenceOverride)
+/* harmony export */ });
+/* harmony import */ var _parseDdsTypeSpecification_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(78);
+// Type and length of fields that are defined by reference (R in position 29).
+//
+// The DDS source only names the database field; the extension host finds its definition in
+// the sources of the project or on the IBM i. Definitions are kept here and never on the field objects,
+// because field objects are written back to the DDS source.
+
+
+const TYPE_LABELS = {
+    character: 'Character',
+    packed: 'Packed',
+    zoned: 'Zoned',
+    binary: 'Binary',
+    float: 'Float',
+    double: 'Double byte',
+    date: 'Date',
+    time: 'Time',
+    timestamp: 'Timestamp'
+};
+
+// Joins the lines of a continued keyword value. The last character of a continued line
+// is the continuation sign (+ or -), which is not part of the value.
+function joinContinuationLines(rawLines) {
+    const parts = rawLines.filter(line => line !== ')');
+    return parts
+        .map((line, index) => index < parts.length - 1 ? line.replace(/[+-]$/, '') : line)
+        .join('')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+// Reads what is specified next to the R in the fixed DDS columns:
+// 30-34 length, 35 data type, 36-37 decimals. Returns null if nothing is.
+function parseReferenceOverride(line) {
+    if ((line[28] || '').toUpperCase() !== 'R') {
+        return null;
+    }
+    const length = line.substring(29, 34).trim();
+    const typeChar = line.substring(34, 35).trim().toUpperCase();
+    const decimals = line.substring(35, 37).trim();
+    return length || typeChar || decimals ? { length, typeChar, decimals } : null;
+}
+
+function splitQualifiedName(token) {
+    const slash = token.indexOf('/');
+    return slash < 0 ? ['', token] : [token.substring(0, slash), token.substring(slash + 1)];
+}
+
+// Returns { key, field, file, library } or null if the reference is not to a database file.
+function getFieldReference(field, fileRef) {
+    let name = field.name;
+    let file = '';
+    let library = '';
+
+    if (field.reffld) {
+        if (field.reffld.fieldName !== undefined) {
+            name = field.reffld.fieldName;
+            file = field.reffld.file || '';
+            library = field.reffld.library || '';
+        } else {
+            const [fieldToken = '', fileToken = ''] = (field.reffld.raw || '').trim().split(/\s+/);
+            name = splitQualifiedName(fieldToken)[1];
+            [library, file] = splitQualifiedName(fileToken);
+        }
+    }
+    if (!file && fileRef && fileRef.raw) {
+        [library, file] = splitQualifiedName(fileRef.raw.trim().split(/\s+/)[0]);
+    }
+
+    name = (name || '').toUpperCase();
+    file = file.toUpperCase();
+    library = library.toUpperCase();
+    if (!name || !file || file === '*SRC') {
+        return null;
+    }
+    return { key: `${library}/${file}/${name}`, field: name, file, library };
+}
+
+function applyLengthOverride(length, override) {
+    if (!/^[+-]?\d+$/.test(override || '')) {
+        return length;
+    }
+    return /^[+-]/.test(override) ? length + parseInt(override, 10) : parseInt(override, 10);
+}
+
+function createFieldReferences({ postMessage, getFileRef }) {
+    const definitions = new Map(); // key -> definition
+    const missing = new Map(); // key -> why there is no definition
+    const requested = new Set();
+
+    function getDefinition(field) {
+        const reference = getFieldReference(field, getFileRef());
+        const base = reference ? definitions.get(reference.key) : null;
+        const override = field.referenceOverride || {};
+        const length = applyLengthOverride(base ? base.length : 0, override.length);
+        if (!(length > 0)) {
+            return null;
+        }
+
+        let decimals = base ? base.decimals : 0;
+        if (override.decimals) {
+            decimals = applyLengthOverride(decimals, override.decimals);
+        }
+        let dataType = base ? base.dataType : (override.decimals ? 'zoned' : 'character');
+        if (override.typeChar) {
+            const type = (0,_parseDdsTypeSpecification_js__WEBPACK_IMPORTED_MODULE_0__.parseDdsTypeSpecification)({
+                typeSpec: `${length}${override.typeChar}`,
+                hasDecimals: Boolean(override.decimals)
+            });
+            dataType = type ? type.dataType : dataType;
+        }
+        return { dataType, length, decimals, source: base ? base.source : '' };
+    }
+
+    return {
+        // The field as it has to be drawn. Only for display: never write the result to the source.
+        getDisplayField(field) {
+            if (!field || field.dataType !== 'reference') {
+                return field;
+            }
+            const definition = getDefinition(field);
+            return definition
+                ? { ...field, dataType: definition.dataType, length: definition.length, decimals: definition.decimals }
+                : field;
+        },
+
+        // Length, decimals and a description for the properties panel.
+        describe(field) {
+            if (!field || field.dataType !== 'reference') {
+                return null;
+            }
+            const reference = getFieldReference(field, getFileRef());
+            const definition = getDefinition(field);
+            const found = reference && definitions.get(reference.key);
+            const notes = [];
+
+            if (definition && (found || (field.referenceOverride && field.referenceOverride.typeChar))) {
+                const isNumeric = ['packed', 'zoned', 'binary', 'float'].includes(definition.dataType);
+                const size = isNumeric ? `${definition.length},${definition.decimals}` : `${definition.length}`;
+                notes.push(`${TYPE_LABELS[definition.dataType] || definition.dataType} ${size}`);
+            }
+            if (found) {
+                notes.push(`from ${found.source}`);
+            } else if (!reference) {
+                notes.push('The referenced field is not in a database file.');
+            } else {
+                notes.push(missing.get(reference.key) || 'Looking for the type and length...');
+            }
+            return {
+                length: definition ? definition.length : null,
+                decimals: definition ? definition.decimals : 0,
+                text: notes.join(' '),
+                chooseLocation: reference
+                    ? () => postMessage({ type: 'chooseReferenceLocation', reference })
+                    : null
+            };
+        },
+
+        // Asks the extension host for the definitions that are not known yet.
+        request(fields) {
+            const references = [];
+            for (const field of fields) {
+                const reference = field.dataType === 'reference' ? getFieldReference(field, getFileRef()) : null;
+                if (reference && !definitions.has(reference.key) && !missing.has(reference.key) && !requested.has(reference.key)) {
+                    requested.add(reference.key);
+                    references.push(reference);
+                }
+            }
+            if (references.length > 0) {
+                postMessage({ type: 'resolveReferences', references });
+            }
+        },
+
+        receive(message) {
+            requested.clear();
+            Object.entries(message.definitions).forEach(([key, definition]) => definitions.set(key, definition));
+            Object.entries(message.missing).forEach(([key, reason]) => missing.set(key, reason));
+        },
+
+        // A connection was made or a location was chosen: look everything up again.
+        reset() {
+            definitions.clear();
+            missing.clear();
+            requested.clear();
+        }
+    };
+}
+
+
+/***/ }),
+/* 88 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   showNotification: () => (/* binding */ showNotification)
 /* harmony export */ });
 function showNotification(options) {
@@ -46026,7 +46389,7 @@ function showNotification(options) {
 
 
 /***/ }),
-/* 87 */
+/* 89 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -46071,7 +46434,7 @@ function updateDocumentInEditor(options) {
 
 
 /***/ }),
-/* 88 */
+/* 90 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -46082,24 +46445,22 @@ __webpack_require__.r(__webpack_exports__);
 function buildVariableTypeAndUsageUI({
     field
 }) {
-    // Reference fields use DDS format: R <length> <usage>
+    // Reference fields: only what the source specifies next to the R is written, in its fixed
+    // columns (length 30-34, data type 35, decimals 36-37, usage 38). Everything else is
+    // taken from the referenced field by the compiler.
     if (field.dataType === 'reference') {
-        const refLength = Number.isFinite(field.decimals)
-            ? field.decimals
-            : (parseInt(field.decimals, 10) || 0);
-
+        const override = field.referenceOverride || {};
         let usageChar = 'O';
-        if (field.usage === 'I') {
-            usageChar = 'I';
-        } else if (field.usage === 'O') {
-            usageChar = 'O';
-        } else if (field.usage === 'B') {
-            usageChar = 'B';
+        if (/^[IOBHMP]$/.test(field.usage || '')) {
+            usageChar = field.usage;
         } else if (field.type === 'input') {
             usageChar = 'I';
         }
-
-        return `R ${refLength} ${usageChar}`;
+        const length = override.length || (field.decimals > 0 ? String(field.decimals) : '');
+        return length.padStart(5, ' ')
+            + (override.typeChar || ' ')
+            + (override.decimals || '').padStart(2, ' ')
+            + usageChar;
     }
 
     const isDate = field.dataType === 'date';
@@ -46172,7 +46533,7 @@ function buildVariableTypeAndUsageUI({
 
 
 /***/ }),
-/* 89 */
+/* 91 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -46349,7 +46710,7 @@ function generateConstantFieldLinesUI({
 
 
 /***/ }),
-/* 90 */
+/* 92 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -46473,7 +46834,7 @@ function generateFieldDspatrLinesUI({
 
 
 /***/ }),
-/* 91 */
+/* 93 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -46533,7 +46894,7 @@ function generateFieldColorLinesUI({
 
 
 /***/ }),
-/* 92 */
+/* 94 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -46589,7 +46950,7 @@ function generateFieldCheckLinesUI({
 
 
 /***/ }),
-/* 93 */
+/* 95 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -46623,7 +46984,7 @@ function generateFieldEdtcdeLinesUI({
 
 
 /***/ }),
-/* 94 */
+/* 96 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -46666,7 +47027,7 @@ function generateFieldEditKeywordsLinesUI({
 
 
 /***/ }),
-/* 95 */
+/* 97 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -46733,7 +47094,7 @@ function generateFieldValuesLinesUI({ field }) {
 
 
 /***/ }),
-/* 96 */
+/* 98 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -46768,7 +47129,7 @@ function generateFieldDftLinesUI({
 
 
 /***/ }),
-/* 97 */
+/* 99 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -46819,7 +47180,7 @@ function generateFieldDftvalLinesUI({
 
 
 /***/ }),
-/* 98 */
+/* 100 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -46856,7 +47217,7 @@ function generateFieldCntfldLinesUI({
 
 
 /***/ }),
-/* 99 */
+/* 101 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -46985,7 +47346,7 @@ function generateFieldErrmsgLinesUI({ field, generateDdsLineWithIndicators }) {
 
 
 /***/ }),
-/* 100 */
+/* 102 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -47077,7 +47438,7 @@ function generateFieldMsgidLinesUI({ field }) {
 
 
 /***/ }),
-/* 101 */
+/* 103 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -47147,7 +47508,7 @@ function generateFieldReffldLinesUI({ field }) {
 
 
 /***/ }),
-/* 102 */
+/* 104 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -47247,7 +47608,7 @@ function generateFieldTextLinesUI({ field }) {
 
 
 /***/ }),
-/* 103 */
+/* 105 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -47391,7 +47752,7 @@ function generateDdsLineWithIndicatorsUI({
 
 
 /***/ }),
-/* 104 */
+/* 106 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";

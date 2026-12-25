@@ -1,3 +1,6 @@
+import { isFieldDefinitionLine } from '../utils/ddsLine.js';
+import { joinContinuationLines } from './fieldReferences.js';
+
 // Shared attribute/color scanner to unify Designer and Preview parsing
 export function scanAttributeLinesAfterField({
     options,
@@ -465,7 +468,7 @@ export function scanAttributeLinesAfterField({
     const inlineReffld = parseReffldFromLine(baseLine, 0);
     if (inlineReffld && inlineReffld.rawLines.length > 0) {
         addKeywordOrder('REFFLD');
-        const normalizedRaw = inlineReffld.rawLines.join(' ').replace(/\s+/g, ' ').trim();
+        const normalizedRaw = joinContinuationLines(inlineReffld.rawLines);
         field.reffld = {
             raw: normalizedRaw,
             rawLines: inlineReffld.rawLines
@@ -538,7 +541,7 @@ export function scanAttributeLinesAfterField({
                                     indicatorAreaContent.length > 0 &&
                                     contentAfterColumn18 === '';
 
-        const hasFieldName = /^[A-Z_][A-Z0-9_]{0,9}\s+\d+[A-Z]?/i.test(contentAfterColumn18);
+        const hasFieldName = isFieldDefinitionLine(nextLine) || /^[A-Z_][A-Z0-9_]{0,9}\s+\d+[A-Z]?/i.test(contentAfterColumn18);
         const hasConstant = nextTrimmed.match(/\d+\s+\d+'/);
         const isRecordDef = nextTrimmed.match(/^A\s+R\s+\w+/);
         const isBlank = nextTrimmed === '' || nextTrimmed === 'A';
@@ -925,7 +928,7 @@ export function scanAttributeLinesAfterField({
         const parsedReffld = parseReffldFromLine(nextLine, lineOffset);
         if (parsedReffld && parsedReffld.rawLines.length > 0) {
             addKeywordOrder('REFFLD');
-            const rawReffld = parsedReffld.rawLines.join(' ').replace(/\s+/g, ' ').trim();
+            const rawReffld = joinContinuationLines(parsedReffld.rawLines);
             if (rawReffld.length > 0) {
                 field.reffld = {
                     raw: rawReffld,

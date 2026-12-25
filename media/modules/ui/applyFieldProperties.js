@@ -235,6 +235,15 @@
                 }
             }
 
+            if (field.dataType === 'reference') {
+                // The panel shows the length and decimals of the referenced field; they are not in the source.
+                const wasReference = oldField.dataType === 'reference';
+                field.length = wasReference ? oldField.length : 0;
+                field.decimals = wasReference ? oldField.decimals : 0;
+            } else {
+                delete field.referenceOverride;
+            }
+
             const shiftSelect = document.getElementById('prop-shift');
             const isShiftReadOnlyForZonedOutputOnly = field.dataType === 'zoned' && field.usage === 'O';
 
@@ -502,7 +511,7 @@
             } else {
                 delete field.edtcde;
             }
-        } else {
+        } else if (field.dataType !== 'reference') {
             delete field.edtcde;
         }
 
@@ -520,7 +529,7 @@
             } else {
                 delete field.edtwrd;
             }
-        } else {
+        } else if (field.dataType !== 'reference') {
             delete field.edtwrd;
         }
 
@@ -531,7 +540,7 @@
             } else {
                 delete field.edtmsk;
             }
-        } else {
+        } else if (field.dataType !== 'reference') {
             delete field.edtmsk;
         }
 
